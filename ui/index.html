@@ -4,11 +4,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>init</title>
+    <title>Taskforge</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="app.js"></script>
 </head>
 
 <body>
-    <h1>Init TaskForge</h1>
+    <div class="app">
+        <aside class="sidebar">
+            <a class="brand" href="#">TaskForge</a>
+
+            <nav aria-label="Task Views">
+                <button class="nav-link active" data-view="all">All tasks</button>
+                <button class="nav-link" data-view="today">Today</button>
+                <button class="nav-link" data-view="done">Completed</button>
+            </nav>
+        </aside>
+
+        <main class="main">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">YOUR WORKSPACE</p>
+                    <h1>My tasks</h1>
+                </div>
+                <button class="add-button" id="add-task" type="button">+ Add task</button>
+            </header>
+
+            <section class="task-panel" aria-labelledby="task-heading">
+                <div class="panel-header">
+                    <h2 id="task-heading">All tasks</h2>
+                    <p id="task-count">0 tasks</p>
+                </div>
+
+                <div class="task-list" id="task-list">
+                    <p class="empty-state" id="empty-state">No tasks yet. Add your first one.</p>
+                </div>
+            </section>
+        </main>
+    </div>
 </body>
 
 </html>
