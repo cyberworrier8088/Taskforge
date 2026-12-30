@@ -1,3 +1,5 @@
+const invoke = window.__TAURI__.core.invoke;
+
 // Store DOM Elements
 const addButton = document.querySelector("#add-task");
 const dialog = document.querySelector("#task-dialog");
@@ -8,7 +10,7 @@ const taskCount = document.querySelector("#task-count");
 const heading = document.querySelector("#task-heading");
 const navButtons = document.querySelectorAll(".nav-link");
 
-const tasks = [];
+let tasks = [];
 let currentView = "all";// Add Task - Open Dialog
 
 
@@ -21,20 +23,23 @@ cancelButton.addEventListener("click", function () {
     dialog.close();
 });
 
-form.addEventListener("submit", function (event) {
+form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const formData = new FormData(form);
 
-    tasks.push({
-        title: formData.get("title").trim(),
-        dueDate: formData.get("dueDate"),
-        completed: false
-    });
+    try {
+        await invoke("create_task", {
+            title: formData.get("title"),
+            dueDate: formData.get("dueDate") || null
+        });
 
-    form.reset();
-    dialog.close();
-    renderTasks();
+        form.reset();
+        dialog.close();
+        await loadTasks();
+    } catch (error) {
+        console.error("Could not save task:", error);
+    }
 });
 
 navButtons.forEach(function (button) {
@@ -51,6 +56,15 @@ navButtons.forEach(function (button) {
     });
 });
 
+async function loadTasks() {
+    try {
+        tasks = await invoke("list_tasks");
+        renderTasks();
+    } catch (error) {
+        console.error("Could not load tasks:", error);
+    }
+}
+
 function renderTasks() {
 
     const visibleTasks = tasks.filter(function (task) {
@@ -61,7 +75,7 @@ function renderTasks() {
             const month = String(now.getMonth() + 1).padStart(2, "0");
             const day = String(now.getDate()).padStart(2, "0");
 
-            return task.dueDate === `${year}-${month}-${day}`;
+            return task.due_date === `${year}-${month}-${day}`;
         }
         return true;
     });
@@ -90,9 +104,9 @@ function renderTasks() {
         title.textContent = task.title;
         row.append(checkbox, title);
 
-        if (task.dueDate) {
+        if (task.due_date) {
             const dueDate = document.createElement("small");
-            dueDate.textContent = "Due " + task.dueDate;
+            dueDate.textContent = "Due " + task.due_date;
             row.append(dueDate);
         }
 
@@ -102,4 +116,4 @@ function renderTasks() {
     taskCount.textContent = visibleTasks.length + (visibleTasks.length === 1 ? " task" : " tasks");
 }
 
-renderTasks();
+loadTasks();
